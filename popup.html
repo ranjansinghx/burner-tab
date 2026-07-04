@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Burner Tab</title>
+<style>
+  :root {
+    --ink: #10181A;
+    --panel: #182226;
+    --panel-line: #263238;
+    --text: #E7E2D3;
+    --text-dim: #8FA3A0;
+    --amber: #D98E3F;
+    --amber-dim: #7A5A34;
+    --red: #C1502E;
+    --mono: "SF Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    width: 340px;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  header h1 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+  header p {
+    margin: 0;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .new-burner {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  input[type="text"]::placeholder { color: var(--text-dim); }
+  input[type="text"]:focus { outline: none; border-color: var(--amber); }
+
+  button.primary {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(180deg, var(--amber), var(--amber-dim));
+    border: none;
+    color: #10181A;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:disabled { opacity: 0.5; cursor: default; }
+
+  .list-header {
+    padding: 10px 16px 6px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .list {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-thumb { background: var(--panel-line); border-radius: 3px; }
+
+  .burner-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .burner-row .flame {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 5px var(--amber);
+    flex-shrink: 0;
+  }
+  .burner-row .info { flex: 1; min-width: 0; }
+  .burner-row .name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .burner-row .age {
+    font-size: 9.5px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .burner-row button.destroy {
+    background: transparent;
+    border: 1px solid var(--panel-line);
+    color: var(--text-dim);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .burner-row button.destroy:hover { border-color: var(--red); color: var(--red); }
+
+  .empty {
+    padding: 20px 16px 24px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  footer {
+    padding: 8px 16px;
+    font-size: 9.5px;
+    color: var(--text-dim);
+    text-align: center;
+    border-top: 1px solid var(--panel-line);
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Burner Tab</h1>
+    <p>Opens in a fresh, isolated container. Close it and everything it touched is wiped automatically.</p>
+  </header>
+  <div class="new-burner">
+    <input type="text" id="urlInput" placeholder="URL to open (optional, defaults to blank)" />
+    <button class="primary" id="newBtn">New Burner Tab</button>
+  </div>
+  <div class="list-header" id="listHeader">Active burners</div>
+  <div class="list" id="list"></div>
+  <footer>cookies, storage, and cache are scoped to the burner's own container only</footer>
+  <script src="popup.js"></script>
+</body>
+</html>
