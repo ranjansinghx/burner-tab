@@ -122,11 +122,38 @@ browser.runtime.onStartup.addListener(sweepOrphans);
 browser.runtime.onInstalled.addListener(sweepOrphans);
 
 // --- Messaging with popup -------------------------------------------------
+//
+// SECURITY: only this extension's own popup may drive these actions.
+// Firefox delivers runtime.onMessage events for messages sent by OTHER
+// installed extensions too (via runtime.sendMessage(extensionId, msg)), so
+// without an explicit sender check, any other extension a user has
+// installed could invoke destroy-burner / new-burner against this one.
+function isTrustedSender(sender) {
+  return !!sender && sender.id === browser.runtime.id;
+}
+
+// Only allow opening tabs to ordinary web addresses. Firefox already blocks
+// privileged schemes (about:config, chrome:, etc.) for extension-initiated
+// tabs.create calls, but we enforce an explicit allowlist here too rather
+// than relying solely on that.
+function isSafeUrl(url) {
+  if (!url || !url.trim()) return true; // falls back to about:blank
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (e) {
+    return false;
+  }
+}
 
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!message) return;
+  if (!message || !isTrustedSender(sender)) return;
 
   if (message.type === "new-burner") {
+    if (message.url && !isSafeUrl(message.url)) {
+      sendResponse({ ok: false, error: "Unsupported URL" });
+      return true;
+    }
     (async () => {
       try {
         const { tab } = await createBurner(message.url);
@@ -150,6 +177,15 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "destroy-burner") {
+    // Critical guard: only ever act on a cookieStoreId this extension itself
+    // created and is tracking. Without this check, an arbitrary/spoofed
+    // cookieStoreId (e.g. "firefox-default") would close the user's normal
+    // tabs and wipe their everyday cookies/storage/cache — not just burner
+    // data, contradicting what this extension promises to do.
+    if (typeof message.cookieStoreId !== "string" || !burners.has(message.cookieStoreId)) {
+      sendResponse({ ok: false, error: "Unknown burner" });
+      return true;
+    }
     (async () => {
       await destroyNow(message.cookieStoreId);
       sendResponse({ ok: true });
